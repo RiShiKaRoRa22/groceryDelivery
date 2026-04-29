@@ -1,0 +1,35 @@
+<h2>Grocery Store</h2>
+
+<div id="products"></div>
+
+<button onclick="checkout()">Checkout</button>
+
+<script>
+let cart = [];
+
+fetch("/products")
+.then(res => res.json())
+.then(data => {
+  let html = "";
+  data.forEach(p => {
+    html += `<p>${p.name} - ₹${p.price} 
+      <button onclick="add('${p.name}')">Add</button></p>`;
+  });
+  document.getElementById("products").innerHTML = html;
+});
+
+function add(name){
+  cart.push(name);
+  alert("Added " + name);
+}
+
+function checkout(){
+  fetch("/checkout", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({items: cart})
+  })
+  .then(res => res.text())
+  .then(alert);
+}
+</script>
